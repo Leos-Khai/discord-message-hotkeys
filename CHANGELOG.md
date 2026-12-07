@@ -25,6 +25,7 @@ the same commit that bumps the version.
 - **Ctrl+Shift+C jumps to the channel list,** landing on the channel you are in.
   Outside a server it goes to the direct messages list: the open conversation,
   or the first direct message from the Friends page.
+- **Works in Discord Canary** (`DiscordCanary.exe`) as well as the stable client.
 
 ### Fixed
 
