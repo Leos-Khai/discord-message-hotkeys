@@ -876,6 +876,7 @@ class AppModule(appModuleHandler.AppModule):
           BUTTON "Jump To Reply", BUTTON "@User", BUTTON "<quoted text>"  (replies)
           STATICTEXT header > BUTTON author, ..., STATICTEXT full date
           GROUPING "<message text, with line breaks>"
+              (unnamed when the text has inline code: then read from the row name)
           GROUPING "" > LINK / BUTTON / STATICTEXT "" (one per line)     (embeds)
           BUTTON "Previous", BUTTON "Next"                     (paged embeds)
           GROUPING "Message Actions" > ...           (only on the focused row)
@@ -886,6 +887,11 @@ class AppModule(appModuleHandler.AppModule):
         p = {"author": "", "date": "", "reply": [], "text": "", "embed": [],
              "links": [], "attachments": [], "reactions": [], "notes": []}
         inReply = False
+        # The row name, "author , text , time", always carries the full text.
+        fields = (self._name(body) or "").split(" , ")
+        rowText = " , ".join(fields[1:-1]).strip() if len(fields) >= 3 else ""
+        if rowText.endswith(" (edited)"):
+            rowText = rowText[:-len(" (edited)")]  # a named text grouping leaves it out too
         for ch in self._iterChildren(body):
             role = self._role(ch)
             name = (self._name(ch) or "").strip()
@@ -904,6 +910,9 @@ class AppModule(appModuleHandler.AppModule):
                     continue
                 if name and not p["text"]:
                     p["text"] = name
+                elif not name and not p["text"] and rowText and self._startsRowText(ch, rowText):
+                    # Inline code leaves the text grouping unnamed and splits it into pieces.
+                    p["text"] = rowText
                 else:
                     self._collectEmbed(ch, p)
             elif role == ROLE_TOGGLEBUTTON:
@@ -918,7 +927,6 @@ class AppModule(appModuleHandler.AppModule):
                     p["attachments"].append(name)
         # Continuation and system messages have no header: fall back to the
         # row's own name, "author , text , time".
-        fields = (self._name(body) or "").split(" , ")
         if len(fields) >= 3:
             p["author"] = p["author"] or fields[0].split(" replying to ")[0].strip()
             p["date"] = p["date"] or fields[-1].strip()
@@ -930,6 +938,12 @@ class AppModule(appModuleHandler.AppModule):
             p["text"] = self._objectText(row)
         p["attachments"] = [a for a in p["attachments"] if a not in p["links"]]
         return p
+
+    def _startsRowText(self, group, rowText):
+        """True if an unnamed grouping is the message text: its first piece opens the row text."""
+        first = self._safe(lambda: group.firstChild)
+        head = self._lineText(first) if first is not None else ""
+        return bool(head) and rowText.startswith(head)
 
     def _collectEmbed(self, root, p):
         """Gather link and button names from an embed grouping (bounded DFS)."""
@@ -953,7 +967,8 @@ class AppModule(appModuleHandler.AppModule):
                 line = self._lineText(obj)
                 if line:
                     p["embed"].append(line)
-                continue
+                    continue
+                # Empty wrapper (an inline code span): its text is on a child.
             if depth < 3:
                 # Reversed so the stack pops children in document order.
                 for ch in reversed(list(self._iterChildren(obj))):

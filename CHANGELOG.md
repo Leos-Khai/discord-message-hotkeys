@@ -29,6 +29,9 @@ the same commit that bumps the version.
 
 ### Fixed
 
+- **Alt+V no longer drops inline code from a message.** A message with inline
+  code (such as `Settings > System > Phoenix`) lost that part, and its text
+  showed under an "Embed" heading. It now shows the whole message as its text.
 - **Voice channel chat works.** Discord names that conversation "Text chat for
   voice channel …" rather than "… (channel)", so the reading hotkeys, Alt+D,
   reply, auto-read and Ctrl+Shift+Z did not find it. Ctrl+Shift+C now lands on
