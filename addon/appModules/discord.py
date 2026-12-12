@@ -134,9 +134,23 @@ CHANNEL_LANDMARK_SUFFIX = "(channel)"
 # live DM (compose box depth 23 -> landmark depth 18); 12 leaves generous slack.
 ANCHOR_WALK_CAP = 12
 
-# "1".."9" -> 0..8 (count back from newest); "0" -> 9 (10th newest).
-KEY_TO_INDEX = {str(n): n - 1 for n in range(1, 10)}
-KEY_TO_INDEX["0"] = 9
+
+def _readMessageScript(n):
+    """Script that reads the nth newest message (Alt+1 ... Alt+9, Alt+0 for 10).
+
+    One script per position, not one script for all ten keys, so each shows up
+    and can be rebound on its own in NVDA's Input Gestures dialog.
+    """
+    which = "newest" if n == 1 else "%d%s newest" % (n, {2: "nd", 3: "rd"}.get(n, "th"))
+
+    def readMessage(self, gesture):
+        self._readOrReply(n - 1)
+    # NVDA's @script refuses any function whose own name lacks "script_".
+    readMessage.__name__ = "script_readMessage%d" % n
+    return script(
+        description="Read the %s Discord message; press twice quickly to reply to it" % which,
+        gesture="kb:alt+%d" % (n % 10),
+    )(readMessage)
 
 # ---------------------------------------------------------------------------
 # Reply to a message (press the same Alt+number twice, quickly)
@@ -273,8 +287,8 @@ class AppModule(appModuleHandler.AppModule):
         self._autoReadChannel = None
         # Throttle for full list searches driven by the poller.
         self._lastSearchTime = 0.0
-        # Last read hotkey and when it was pressed, for double-press-to-reply.
-        self._lastReadKey = None
+        # Last message position read and when it was pressed, for double-press-to-reply.
+        self._lastReadIndex = None
         self._lastReadTime = 0.0
         # Repeating timer that drives auto-read (created on the main thread).
         self._pollTimer = None
@@ -537,30 +551,29 @@ class AppModule(appModuleHandler.AppModule):
             timeout = DOUBLE_PRESS_FALLBACK_SEC
         return min(max(timeout, DOUBLE_PRESS_MIN_SEC), DOUBLE_PRESS_MAX_SEC)
 
-    @script(
-        description=(
-            "Read one of the last 10 Discord messages (Alt+1 newest ... Alt+0 10th);"
-            " press the same key twice quickly to reply to that message"
-        ),
-        gestures=["kb:alt+%d" % n for n in range(1, 10)] + ["kb:alt+0"],
-    )
-    def script_readRecentMessage(self, gesture):
-        key = gesture.mainKeyName
-        index = KEY_TO_INDEX.get(key)
-        if index is None:
-            return
-        # Track the key itself, not just the script. All ten gestures share one
-        # script, so NVDA's getLastScriptRepeatCount() would read Alt+1 then a
-        # quick Alt+2 as a repeat and reply to the wrong message.
+    script_readMessage1 = _readMessageScript(1)
+    script_readMessage2 = _readMessageScript(2)
+    script_readMessage3 = _readMessageScript(3)
+    script_readMessage4 = _readMessageScript(4)
+    script_readMessage5 = _readMessageScript(5)
+    script_readMessage6 = _readMessageScript(6)
+    script_readMessage7 = _readMessageScript(7)
+    script_readMessage8 = _readMessageScript(8)
+    script_readMessage9 = _readMessageScript(9)
+    script_readMessage10 = _readMessageScript(10)
+
+    def _readOrReply(self, index):
+        # Track the message position, not just "a read script ran", so Alt+1
+        # then a quick Alt+2 reads twice instead of replying to the wrong one.
         now = time.time()
-        isRepeat = (key == self._lastReadKey
+        isRepeat = (index == self._lastReadIndex
                     and now - self._lastReadTime <= self._doublePressTimeout())
         if isRepeat:
-            self._lastReadKey = None  # a third press starts a fresh read
+            self._lastReadIndex = None  # a third press starts a fresh read
             self._lastReadTime = 0.0
             self._replyToMessage(index)
             return
-        self._lastReadKey = key
+        self._lastReadIndex = index
         self._lastReadTime = now
         self._readMessage(index)
 

@@ -27,6 +27,13 @@ the same commit that bumps the version.
   or the first direct message from the Friends page.
 - **Works in Discord Canary** (`DiscordCanary.exe`) as well as the stable client.
 
+### Changed
+
+- **Each of Alt+1 to Alt+0 can be reassigned on its own** in Input Gestures.
+  They used to be one command, so you could not move, say, "read the 3rd
+  newest message" to a different key. Double-pressing a reassigned key still
+  replies. If you had changed the old combined command, set the keys again.
+
 ### Fixed
 
 - **Alt+V no longer drops inline code from a message.** A message with inline

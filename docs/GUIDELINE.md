@@ -91,7 +91,7 @@ These are the things that will bite an implementer who assumes Discord behaves l
 
 3. **Key-conflict check.** Discord's own shortcuts use **Ctrl+1…9** to jump to servers, and Ctrl+Alt+arrows to move between servers/unread channels — **not** Alt+1…0. So Alt+number is largely free inside Discord, which is why it is a good choice. Still verify on the target machine that no other NVDA add-on or global command claims Alt+1…0. Because the commands are registered with a `scriptCategory`, the user can rebind them in **NVDA menu → Preferences → Input Gestures → "Discord Message Hotkeys"** if a conflict appears.
 
-4. **Number-key detection.** Bind all ten gestures to a **single** script and branch on `gesture.mainKeyName` (which is `"1"`…`"9"`, `"0"`). This is cleaner and less error-prone than ten near-identical methods. The skeleton does this.
+4. **One script per number key.** Each of the ten positions is its own script (`script_readMessage1`…`script_readMessage10`), made by a small factory, so the user can rebind any one of them in Input Gestures. A single script branching on `gesture.mainKeyName` looks neater but cannot be rebound per position, and breaks if the user moves it off a number key.
 
 5. **App-module naming is not optional.** NVDA auto-loads an app module only if the file name matches the process executable's base name. Discord's process is `Discord.exe`, so the file **must** be `appModules/discord.py` and define a class named `AppModule`. A different name silently never loads.
 
@@ -152,7 +152,7 @@ addon/
 - **`appModules/discord.py`** — auto-loaded when `Discord.exe` is in front. Defines `class AppModule(appModuleHandler.AppModule)` with:
   - `scriptCategory` so the commands appear grouped and remappable in Input Gestures.
   - `_findMessagesList()`, `_getMessages()`, `_objectText()`, `_readMessage()` — the four-step read path from Section 3.
-  - `script_readRecentMessage` bound to Alt+1…Alt+0, branching on `gesture.mainKeyName`.
+  - `script_readMessage1`…`script_readMessage10` bound to Alt+1…Alt+0, one script per position.
   - `script_debugDump` bound to Alt+Shift+D.
 
 A packaged NVDA add-on (`.nvda-addon`) is simply this `addon/` folder's **contents** zipped up with `manifest.ini` at the **root** of the archive, then given the `.nvda-addon` extension.
