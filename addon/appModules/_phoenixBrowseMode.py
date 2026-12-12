@@ -213,7 +213,7 @@ def isBrowseModeEnabled():
     try:
         return bool(config.conf[CONFIG_SECTION][CONFIG_KEY_BROWSE_MODE])
     except Exception:
-        return True
+        return False
 
 
 def isPhoenixRoot(obj):

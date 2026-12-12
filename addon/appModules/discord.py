@@ -234,7 +234,7 @@ CONFIG_KEY_MODE = "autoReadMode"
 CONFIG_KEY_BROWSE_MODE = "phoenixBrowseMode"
 config.conf.spec[CONFIG_SECTION] = {
     CONFIG_KEY_MODE: "integer(default=0, min=0, max=2)",
-    CONFIG_KEY_BROWSE_MODE: "boolean(default=True)",
+    CONFIG_KEY_BROWSE_MODE: "boolean(default=False)",
 }
 
 # How many recently-announced messages to remember, to avoid re-reading a

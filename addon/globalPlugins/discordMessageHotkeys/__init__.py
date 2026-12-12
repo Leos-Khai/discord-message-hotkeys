@@ -24,7 +24,7 @@ CONFIG_KEY_MODE = "autoReadMode"
 CONFIG_KEY_BROWSE_MODE = "phoenixBrowseMode"
 config.conf.spec[CONFIG_SECTION] = {
     CONFIG_KEY_MODE: "integer(default=0, min=0, max=2)",
-    CONFIG_KEY_BROWSE_MODE: "boolean(default=True)",
+    CONFIG_KEY_BROWSE_MODE: "boolean(default=False)",
 }
 
 # Index matches the mode integers: 0 off, 1 polite, 2 interrupt.
@@ -61,7 +61,7 @@ class DiscordMessageHotkeysPanel(SettingsPanel):
         try:
             browse = bool(config.conf[CONFIG_SECTION][CONFIG_KEY_BROWSE_MODE])
         except Exception:
-            browse = True
+            browse = False
         self.browseModeCheck.SetValue(browse)
 
     def onSave(self):
