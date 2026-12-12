@@ -420,7 +420,9 @@ def _checkCall(c, screen):
               any(r.controlType == pb.CT_BUTTON and r.name in ("Show Chat", "Hide Chat") for r in screen.top),
               "opens the channel's text chat", warnOnly=True)
     if screen.kind == "voice":
-        tiles = [r for r in screen.top if r.controlType == pb.CT_BUTTON and _lower(r).startswith("call tile")]
+        # Since 2026-12 each tile sits inside a container, not at the top level.
+        tiles = [r for part in screen.top for r in _walk(part)
+                 if r.controlType == pb.CT_BUTTON and _lower(r).startswith("call tile")]
         c.add("%s: a call tile for each person" % label, len(tiles) > 0, "%d tiles" % len(tiles), warnOnly=True)
     else:
         c.add("%s: speaker and audience counts" % label,
@@ -596,6 +598,10 @@ def _checkModal(c, screen):
         tabs = _findAll(sidebar, lambda r: r.controlType == pb.CT_TABITEM)
         c.add("Settings: sidebar lists pages as tabs", len(tabs) > 5, "%d pages" % len(tabs))
         content = _child(modal, pb.CT_GROUP, pred=lambda r: r.focusable)
+        pane = _child(modal, pb.CT_PANE)
+        if content is None and pane is not None:
+            # Since 2026-12 the page's group sits inside an unnamed pane.
+            content = _child(pane, pb.CT_GROUP, pred=lambda r: r.focusable)
         c.add("Settings: page content grouping", content is not None, "")
         rows = _findAll(modal, lambda r: r.controlType == pb.CT_GROUP and len(r.children) >= 2
                         and r.children[0].controlType == pb.CT_TEXT

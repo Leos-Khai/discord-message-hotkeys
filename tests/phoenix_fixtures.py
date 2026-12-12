@@ -418,11 +418,14 @@ def _modalWindow(modal, title="@Alex - Discord"):
     ])
 
 
-def settingsScreen():
-    """User Settings, Notifications page - a modal over an emptied main pane."""
+def settingsScreen(oldLayout=False):
+    """User Settings, Notifications page - a modal over an emptied main pane.
+
+    Live 2026-12-13: the focusable page group is inside an unnamed pane. Before
+    that, `oldLayout`, the pane was inside the group.
+    """
     _ids[0] = 0
-    row = lambda label, desc: group("", [text(label), text(desc), node(  # noqa: E731
-        pb.CT_BUTTON, label, focusable=True, hasToggle=True, toggleState=1)], focusable=True)
+    page = _settingsPage()
     modal = node(pb.CT_WINDOW, "", [
         group(), group(),
         group("Settings sidebar", [text("Settings sidebar", headingLevel=2), node(pb.CT_LIST, "", [
@@ -432,16 +435,23 @@ def settingsScreen():
         text("Notifications", headingLevel=1),
         group("Breadcrumb", [node(pb.CT_LIST, "", [node(pb.CT_LISTITEM, "Notifications")])]),
         button("Close"),
-        group("", [node(pb.CT_PANE, "", [group("Overview", [
-            text("Overview", headingLevel=2),
-            row("Enable Desktop Notifications", "Shows notifications on your desktop."),
-            row("Enable Taskbar Flashing", "Flashes the app in your taskbar."),
-            group("", [text("Someone reacts to my messages"), text("Someone reacts to my messages"),
-                       node(pb.CT_COMBOBOX, "Someone reacts to my messages", focusable=True, hasValue=True,
-                            value="All Messages", hasExpandCollapse=True)], focusable=True),
-        ], focusable=True)])], focusable=True),
+        (group("", [node(pb.CT_PANE, "", [page])], focusable=True) if oldLayout
+         else node(pb.CT_PANE, "", [group("", [page], focusable=True)])),
     ], focusable=True)
     return _modalWindow(modal)
+
+
+def _settingsPage():
+    row = lambda label, desc: group("", [text(label), text(desc), node(  # noqa: E731
+        pb.CT_BUTTON, label, focusable=True, hasToggle=True, toggleState=1)], focusable=True)
+    return group("Overview", [
+        text("Overview", headingLevel=2),
+        row("Enable Desktop Notifications", "Shows notifications on your desktop."),
+        row("Enable Taskbar Flashing", "Flashes the app in your taskbar."),
+        group("", [text("Someone reacts to my messages"), text("Someone reacts to my messages"),
+                   node(pb.CT_COMBOBOX, "Someone reacts to my messages", focusable=True, hasValue=True,
+                        value="All Messages", hasExpandCollapse=True)], focusable=True),
+    ], focusable=True)
 
 
 def profileScreen():
@@ -526,7 +536,8 @@ def voiceScreen(withChat=False):
     pane += [
         text("Voice Channel General", headingLevel=1, children=[text("General")]),
         button("Show Chat"), button("Mute"), button("Turn On Camera"), button("Disconnect"),
-        node(pb.CT_IMAGE, "Me"), button("Call tile, me_user"), button("Invite to Voice"),
+        # Live 2026-12-13: the call tile is inside a container.
+        node(pb.CT_IMAGE, "Me"), group("", [button("Call tile, me_user")]), button("Invite to Voice"),
     ]
     if withChat:
         pane += [

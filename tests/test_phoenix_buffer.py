@@ -185,6 +185,7 @@ class EveryScreen(unittest.TestCase):
         ("nitro", fx.nitroScreen, {}),
         ("messageRequests", fx.messageRequestsScreen, {}),
         ("settings", fx.settingsScreen, {}),
+        ("settings", fx.settingsScreen, {"oldLayout": True}),
         ("profile", fx.profileScreen, {}),
         ("profile", fx.profileCardScreen, {}),
         ("inbox", fx.inboxScreen, {}),

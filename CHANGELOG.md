@@ -79,6 +79,9 @@ the same commit that bumps the version.
 
 ### Fixed
 
+- **The Phoenix self-check passes on Settings and voice calls again.** Discord
+  moved the settings page and the call tiles one level deeper, and the check
+  reported them missing; browse mode itself was unaffected.
 - **Alt+V no longer drops inline code from a message.** A message with inline
   code (such as `Settings > System > Phoenix`) lost that part, and its text
   showed under an "Embed" heading. It now shows the whole message as its text.
