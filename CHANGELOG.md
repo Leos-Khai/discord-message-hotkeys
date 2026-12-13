@@ -11,6 +11,11 @@ the same commit that bumps the version.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-13
+
+Beta release, from the Phoenix browse mode branch. Known issue: in Phoenix
+browse mode the caret can jump when you switch channels or send a message.
+
 ### Added
 
 - **Browse mode in the new Rust "Phoenix" client.** Phoenix is not a web page,

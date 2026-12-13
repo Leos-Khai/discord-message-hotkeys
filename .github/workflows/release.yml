@@ -114,6 +114,10 @@ jobs:
           tag_name: ${{ steps.version.outputs.tag }}
           name: v${{ steps.version.outputs.version }}
           body_path: notes.md
+          # Run from any other branch (workflow_dispatch), it is a beta: a
+          # pre-release that never becomes the repository's Latest.
+          prerelease: ${{ github.ref != 'refs/heads/main' }}
+          make_latest: ${{ github.ref == 'refs/heads/main' }}
           files: |
             dist/${{ steps.checksum.outputs.file }}
             dist/${{ steps.checksum.outputs.file }}.sha256
