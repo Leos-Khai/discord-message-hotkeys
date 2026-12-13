@@ -11,6 +11,10 @@ the same commit that bumps the version.
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-13
+
+Beta. The add-on's author is now listed as Leos.
+
 ## [0.10.0] - 2026-12-13
 
 Beta release, from the Phoenix browse mode branch. Known issue: in Phoenix
